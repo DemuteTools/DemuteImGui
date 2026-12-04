@@ -104,6 +104,7 @@
 //  Switch      the .sw toggle: 26 x 16 track (accent on / stroke-strong off), kKnob thumb r 6
 //  Bands       BeginConfirmBand / EndConfirmBand: the amber in-place confirm (.confirmbox: kWarn .45
 //              edge, .08 fill, r7, inset 6) or the warn band (kWarn .08, r5, inset 8 3)
+//              MutedBand: a quiet state line (a faint dot, a muted ellipsized text, a "?" with its tip)
 //  Combos      BeginChipCombo / EndChipCombo (select.chip: ControlH, sized to its preview, small muted
 //              chevron, list as a menu), BeginComboStyled(..., TagTone) (Bad = kBadInk + kBadLine edge),
 //              SelectField (a select-looking button that opens the caller's popup: "Preset: x  edited ▾")
@@ -898,6 +899,11 @@ struct ConfirmBand {
 };
 void BeginConfirmBand(ConfirmBand& b, float width = 0.0f, bool warn = false);
 void EndConfirmBand(ConfirmBand& b);
+// RAW 18.3 (mock-up step41 .band): a quiet state line, e.g. under a row of tabs ("Wwise closed · last read 21:58"):
+// a 7 px dot (`dot`, kFaint by default), the text in kMuted on one line, ellipsized to the room (the whole text in a
+// tooltip when cut), and at its right a HelpMark with `tip` (none when `tip` is null or empty). ControlH() high, `width`
+// 0 = the room left. The cursor ends under it, as after any item. True while the mouse is over the band.
+bool MutedBand(const char* id, const char* text, const char* tip = nullptr, ImU32 dot = kFaint, float width = 0.0f);
 // Story 10-10f (the mockup's .bubble): an amber confirm bubble over the button it confirms, so nothing
 // under it moves: a popup opened with ImGui::OpenPopup(id), its bottom-right corner 6 px above `anchor`
 // (the button's top-right; pulled back inside the viewport), `width` wide (0 = 300 px): a dark amber

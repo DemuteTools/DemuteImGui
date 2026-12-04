@@ -2739,6 +2739,39 @@ void EndConfirmBand(ConfirmBand& b)
     ImGui::Dummy(ImVec2(b.w, 0.0f));
 }
 
+bool MutedBand(const char* id, const char* text, const char* tip, ImU32 dot, float width)
+{
+    ImGui::PushID(id);
+    const ImVec2 p0 = ImGui::GetCursorScreenPos();
+    const float  w = std::max(1.0f, width > 0.0f ? width : ImGui::GetContentRegionAvail().x);
+    const float  h = ControlH();
+    const float  gap = Dp(8.0f), dot_d = Dp(7.0f), mark = Dp(18.0f);
+    const bool   has_tip = tip && *tip;
+    ImDrawList*  dl = ImGui::GetWindowDrawList();
+    ImGui::BeginGroup();
+    dl->AddCircleFilled(ImVec2(p0.x + dot_d * 0.5f, p0.y + h * 0.5f), dot_d * 0.5f, Ink(dot), 12);
+    const float       tx = p0.x + dot_d + gap;
+    const float       room = std::max(0.0f, p0.x + w - (has_tip ? mark + gap : 0.0f) - tx);
+    ImFont*           f = ImGui::GetFont();
+    const std::string full = text ? text : "";
+    const std::string shown = EllipsizeToWidth(f, full, room);
+    const ImVec2      ts = TextSizeIn(f, shown.c_str());
+    ImGui::SetCursorScreenPos(ImVec2(tx, p0.y));
+    ImGui::Dummy(ImVec2(std::max(1.0f, std::min(room, ts.x)), h));
+    if (shown != full && ImGui::IsItemHovered()) ShowTip(full.c_str());
+    AddTextIn(dl, f, ImVec2(tx, std::floor(p0.y + (h - ts.y) * 0.5f)), Ink(kMuted), shown.c_str());
+    if (has_tip) {
+        ImGui::SetCursorScreenPos(ImVec2(p0.x + w - mark, p0.y));
+        HelpMark("##help", tip, h);
+    }
+    ImGui::SetCursorScreenPos(p0);
+    ImGui::Dummy(ImVec2(w, h));
+    ImGui::EndGroup();
+    ImGui::PopID();
+    return ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem) &&
+           ImGui::IsMouseHoveringRect(p0, ImVec2(p0.x + w, p0.y + h));
+}
+
 bool BeginConfirmBubble(const char* id, ImVec2 anchor, float width)
 {
     const float          w = width > 0.0f ? width : Dp(300.0f);

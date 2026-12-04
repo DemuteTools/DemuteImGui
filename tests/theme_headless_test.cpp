@@ -272,6 +272,12 @@ void DrawWidgets(int frame)
     ui::BeginConfirmBand(band);
     ImGui::TextUnformatted("Sure?");
     ui::EndConfirmBand(band);
+    // The muted band: a short text, a long one cut to a narrow room, without a tip.
+    ui::MutedBand("mband", "Wwise closed \xC2\xB7 last read 21:58", "The last read, kept on this machine");
+    ui::MutedBand("mband_cut", "A very long state line that cannot fit in forty pixels", "tip", ui::kWarn, 40.0f);
+    const float before_y = ImGui::GetCursorScreenPos().y;
+    ui::MutedBand("mband_none", "No tip");
+    CHECK(ImGui::GetCursorScreenPos().y >= before_y + ui::ControlH());
 
     if (ui::BeginPane("pane", ImVec2(200, 60))) {
         ImGui::TextUnformatted("pane");
