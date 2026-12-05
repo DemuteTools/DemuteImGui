@@ -196,6 +196,18 @@ void DrawWidgets(int frame)
     const ui::Icon icons[] = {TypeIcon(SoundNodeType::Sound), TypeIcon(SoundNodeType::Random),
                               TypeIcon(SoundNodeType::Blend)};
     ui::Segmented("seg", labels, 3, &seg, 0.0f, -1, icons);
+    const float seg_h = ImGui::GetItemRectSize().y;
+    // SegmentedSized: taller options (never below ControlH()); Segmented unchanged beside it.
+    ui::SegmentedSized("segbig", labels, 3, &seg, ui::Dp(36.0f));
+    CHECK(ImGui::GetItemRectSize().y > seg_h + ui::Dp(10.0f));
+    ui::SegmentedSized("segsmall", labels, 3, &seg, 1.0f);
+    CHECK(ImGui::GetItemRectSize().y > seg_h - 0.5f && ImGui::GetItemRectSize().y < seg_h + 0.5f);
+    // Meter: one item ControlH() high, the width asked for (or the room left).
+    ui::Meter("meter", 3, 4, "3 / 4");
+    CHECK(ImGui::GetItemRectSize().y > ui::ControlH() - 0.5f && ImGui::GetItemRectSize().y < ui::ControlH() + 0.5f);
+    ui::Meter("meterfull", 4, 4, "4 / 4", ui::Dp(120.0f));
+    CHECK(ImGui::GetItemRectSize().x > ui::Dp(120.0f) - 0.5f && ImGui::GetItemRectSize().x < ui::Dp(120.0f) + 0.5f);
+    ui::Meter("meternolimit", 2, 0, "2 / -");
     ui::Switch("sw", sw);
     ui::Checkbox("Check", &chk);
     ui::TriCheckbox("tri", tri);

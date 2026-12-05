@@ -402,8 +402,11 @@ void PaintIconAt(ImDrawList* dl, const Icon& icon, float x, float y, float line_
     icon.fn(dl, ImVec2(x, y + (line_h - s) * 0.5f), s, icon.which, ImGui::GetColorU32(icon.col));
 }
 
-bool Segmented(const char* id, const char* const* labels, int count, int* selected, float item_width,
-               int disabled_index, const Icon* icons, const char* const* badges, bool follow)
+namespace {
+
+// Segmented's body, its options `h` high (Segmented: ControlH(); SegmentedSized: the caller's height).
+bool SegmentedImpl(const char* id, const char* const* labels, int count, int* selected, float item_width,
+                   int disabled_index, const Icon* icons, const char* const* badges, bool follow, float h)
 {
     g_seg_hovered = -1;
     if (!labels || count <= 0 || !selected) return false;
@@ -411,7 +414,6 @@ bool Segmented(const char* id, const char* const* labels, int count, int* select
     ImDrawList* dl = ImGui::GetWindowDrawList();
     // 13-7 (B4): the .seg well (pad 2, gap 2), its options 22 px high, 10 px each side, 13 px icons.
     const float pad = Dp(2.0f);
-    const float h = ControlH();
     const float kPadNat = Dp(20.0f), kPadMin = Dp(8.0f);  // an option's room around its label
     const float icon_px = Dp(13.0f);
     const float icon_room = IconRoom(icon_px, Dp(5.0f));
@@ -502,6 +504,47 @@ bool Segmented(const char* id, const char* const* labels, int count, int* select
     ImGui::Dummy(size);
     ImGui::PopID();
     return changed;
+}
+
+}  // namespace
+
+bool Segmented(const char* id, const char* const* labels, int count, int* selected, float item_width,
+               int disabled_index, const Icon* icons, const char* const* badges, bool follow)
+{
+    return SegmentedImpl(id, labels, count, selected, item_width, disabled_index, icons, badges, follow, ControlH());
+}
+
+bool SegmentedSized(const char* id, const char* const* labels, int count, int* selected, float height,
+                    float item_width, bool follow)
+{
+    return SegmentedImpl(id, labels, count, selected, item_width, -1, nullptr, nullptr, follow,
+                         std::max(ControlH(), height));
+}
+
+void Meter(const char* id, int value, int limit, const char* text, float width)
+{
+    ImGui::PushID(id);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const float h = ControlH();
+    const float gap = Dp(6.0f);
+    const bool  full = limit > 0 && value >= limit;
+    const float tw = text && text[0] ? TextWidth(text) + gap : 0.0f;
+    const float w = width > 0.0f ? width : std::max(Dp(40.0f), ImGui::GetContentRegionAvail().x);
+    const float bar_w = std::max(1.0f, w - tw);
+    const float bh = Dp(6.0f);
+    const ImVec2 p0 = ImGui::GetCursorScreenPos();
+    const ImVec2 a(p0.x, std::floor(p0.y + (h - bh) * 0.5f));
+    const ImVec2 b(a.x + bar_w, a.y + bh);
+    dl->AddRectFilled(a, b, Ink(kBg), bh * 0.5f);
+    dl->AddRect(a, b, Ink(kStroke), bh * 0.5f);
+    if (limit > 0 && value > 0) {
+        const float f = std::min(1.0f, static_cast<float>(value) / static_cast<float>(limit));
+        dl->AddRectFilled(a, ImVec2(a.x + std::max(bh, bar_w * f), b.y), Ink(full ? kWarn : kAccent), bh * 0.5f);
+    }
+    if (tw > 0.0f)
+        dl->AddText(ImVec2(b.x + gap, p0.y + (h - ImGui::GetTextLineHeight()) * 0.5f), Ink(full ? kWarnInk : kMuted), text);
+    ImGui::Dummy(ImVec2(w, h));
+    ImGui::PopID();
 }
 
 bool PrimaryButton(const char* label, const ImVec2& size)

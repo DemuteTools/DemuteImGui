@@ -51,7 +51,8 @@
 //                IconOnlyButton (22 px ghost glyph / icon, .btn.sm.ico / .colbtn),
 //                LinkButton (.linkbtn), AddButton (dashed .addbtn), HelpMark ("?" circle),
 //                MenuButton / IconButton (ui_flow.h)
-//    Segmented   22 px options, 13 px icons, per-option badge ("new")
+//    Segmented   22 px options, 13 px icons, per-option badge ("new"); SegmentedSized: taller options
+//    Meter       a value / limit bar with its text (warn tone at the limit)
 //    Fader       thin track, accent fill, round thumb (B5); IsItemActive/Deactivated hold
 //    DragNumber  22 px raised field, mono 11 right-aligned, unit 10 px faint (B6);
 //                SetNumberAlign(Centre) centres the number in every DragNumber instead
@@ -384,6 +385,14 @@ bool Segmented(const char* id, const char* const* labels, int count, int* select
                const Icon* icons = nullptr,             // icons: one per option, drawn before its label
                const char* const* badges = nullptr,
                bool follow = false);  // 13-62: the on option muted, see-through, dashed (.prow:not(.own))
+// Segmented with its options `height` high (at least ControlH(): a listening view's large switch rows); no icons,
+// badges or disabled option. Segmented itself is unchanged.
+bool SegmentedSized(const char* id, const char* const* labels, int count, int* selected, float height,
+                    float item_width = 0.0f, bool follow = false);
+// A level meter, one item ControlH() high: `value` of `limit` as a rounded bar (kBg track, kStroke edge, kAccent
+// fill; kWarn fill and kWarnInk text once value >= limit), `text` (e.g. "3 / 4") at its right. `width` 0 = the room
+// left. limit <= 0: an empty track (no limit known).
+void Meter(const char* id, int value, int limit, const char* text, float width = 0.0f);
 
 // Buttons: primary = accent fill, solid = raised fill with a stroke edge. Ghost (the
 // default ImGui::Button under this theme) needs no helper. Both shrink to the room left
