@@ -547,6 +547,54 @@ void Meter(const char* id, int value, int limit, const char* text, float width)
     ImGui::PopID();
 }
 
+void LevelMeter(const char* id, float value_db, const char* text, const LevelMeterOpts& o)
+{
+    ImGui::PushID(id);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const float h = ControlH();
+    const float gap = Dp(6.0f);
+    const float own_tw = text && text[0] ? TextWidth(text) : 0.0f;
+    const float tw = own_tw > 0.0f || o.text_w > 0.0f ? std::max(own_tw, o.text_w) + gap : 0.0f;
+    const float w = o.width > 0.0f ? o.width : std::max(Dp(40.0f), ImGui::GetContentRegionAvail().x);
+    const float bar_w = std::max(1.0f, w - tw);
+    const float bh = Dp(6.0f);
+    const ImVec2 p0 = ImGui::GetCursorScreenPos();
+    const ImVec2 a(p0.x, std::floor(p0.y + (h - bh) * 0.5f));
+    const ImVec2 b(a.x + bar_w, a.y + bh);
+    const float span = o.max_db > o.min_db ? o.max_db - o.min_db : 1.0f;
+    // x of a dB value on the bar, clamped to it; NaN or below the scale: nullopt-like (a negative fraction).
+    auto frac = [&](float db) { return (db - o.min_db) / span; };
+    auto xof = [&](float db) { return a.x + bar_w * std::clamp(frac(db), 0.0f, 1.0f); };
+    const bool has_hold = !std::isnan(o.hold_db);
+    const float reading = has_hold ? o.hold_db : value_db;
+    const bool reading_on = !std::isnan(reading) && frac(reading) > 0.0f;
+    const bool inside = o.has_target && reading_on && reading >= o.target_db - o.tolerance_db &&
+                        reading <= o.target_db + o.tolerance_db;
+    const ImU32 tone = !o.has_target ? kMuted : (inside ? kOk : kWarn);
+    dl->AddRectFilled(a, b, Ink(kBg), bh * 0.5f);
+    if (o.has_target && o.tolerance_db > 0.0f) {
+        const float x0 = xof(o.target_db - o.tolerance_db), x1 = xof(o.target_db + o.tolerance_db);
+        if (x1 > x0) dl->AddRectFilled(ImVec2(x0, a.y), ImVec2(x1, b.y), Ink(kOkLine));
+    }
+    dl->AddRect(a, b, Ink(kStroke), bh * 0.5f);
+    if (!std::isnan(value_db) && frac(value_db) > 0.0f)
+        dl->AddRectFilled(a, ImVec2(std::max(a.x + bh, xof(value_db)), b.y), Ink(kAccent), bh * 0.5f);
+    const float tick_h = Dp(4.0f);
+    if (o.has_target) {
+        const float x = std::floor(xof(o.target_db));
+        dl->AddLine(ImVec2(x + 0.5f, a.y - tick_h), ImVec2(x + 0.5f, b.y + tick_h), Ink(kText), Dp(1.0f));
+    }
+    if (has_hold && frac(o.hold_db) > 0.0f) {
+        const float x = std::floor(xof(o.hold_db));
+        dl->AddRectFilled(ImVec2(x - Dp(1.0f), a.y - Dp(1.0f)), ImVec2(x + Dp(1.0f), b.y + Dp(1.0f)),
+                          Ink(o.has_target ? tone : kText));
+    }
+    if (own_tw > 0.0f)
+        dl->AddText(ImVec2(b.x + gap + (tw - gap - own_tw), p0.y + (h - ImGui::GetTextLineHeight()) * 0.5f), Ink(tone), text);
+    ImGui::Dummy(ImVec2(w, h));
+    ImGui::PopID();
+}
+
 bool PrimaryButton(const char* label, const ImVec2& size)
 {
     ImGui::PushStyleColor(ImGuiCol_Button, Col(kAccent));

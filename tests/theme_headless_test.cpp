@@ -208,6 +208,20 @@ void DrawWidgets(int frame)
     ui::Meter("meterfull", 4, 4, "4 / 4", ui::Dp(120.0f));
     CHECK(ImGui::GetItemRectSize().x > ui::Dp(120.0f) - 0.5f && ImGui::GetItemRectSize().x < ui::Dp(120.0f) + 0.5f);
     ui::Meter("meternolimit", 2, 0, "2 / -");
+    // LevelMeter: one item ControlH() high; a text column wider than the text keeps the width asked for.
+    ui::LevelMeterOpts lm;
+    lm.min_db = -60.0f;
+    lm.max_db = 0.0f;
+    lm.hold_db = -12.0f;
+    lm.has_target = true;
+    lm.target_db = -14.0f;
+    lm.tolerance_db = 1.0f;
+    lm.text_w = ui::Dp(80.0f);
+    lm.width = ui::Dp(200.0f);
+    ui::LevelMeter("level", -20.0f, "-12.0", lm);
+    CHECK(ImGui::GetItemRectSize().y > ui::ControlH() - 0.5f && ImGui::GetItemRectSize().y < ui::ControlH() + 0.5f);
+    CHECK(ImGui::GetItemRectSize().x > ui::Dp(200.0f) - 0.5f && ImGui::GetItemRectSize().x < ui::Dp(200.0f) + 0.5f);
+    ui::LevelMeter("levelsilent", -INFINITY, "-inf");  // silence, no hold, no target: an empty track
     ui::Switch("sw", sw);
     ui::Checkbox("Check", &chk);
     ui::TriCheckbox("tri", tri);
