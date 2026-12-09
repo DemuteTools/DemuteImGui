@@ -213,9 +213,10 @@ void DrawWidgets(int frame)
     lm.min_db = -60.0f;
     lm.max_db = 0.0f;
     lm.hold_db = -12.0f;
-    lm.has_target = true;
-    lm.target_db = -14.0f;
-    lm.tolerance_db = 1.0f;
+    lm.has_low = true;
+    lm.low_db = -15.0f;
+    lm.has_high = true;
+    lm.high_db = -13.0f;
     lm.text_w = ui::Dp(80.0f);
     lm.width = ui::Dp(200.0f);
     ui::LevelMeter("level", -20.0f, "-12.0", lm);

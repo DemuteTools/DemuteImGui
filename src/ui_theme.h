@@ -53,7 +53,7 @@
 //                MenuButton / IconButton (ui_flow.h)
 //    Segmented   22 px options, 13 px icons, per-option badge ("new"); SegmentedSized: taller options
 //    Meter       a value / limit bar with its text (warn tone at the limit)
-//    LevelMeter  a dB reading on a scale, its hold tick, a target band (ok / warn tone)
+//    LevelMeter  a dB reading on a scale, its hold tick, a target range band (ok / warn tone)
 //    Fader       thin track, accent fill, round thumb (B5); IsItemActive/Deactivated hold
 //    DragNumber  22 px raised field, mono 11 right-aligned, unit 10 px faint (B6);
 //                SetNumberAlign(Centre) centres the number in every DragNumber instead
@@ -396,18 +396,20 @@ bool SegmentedSized(const char* id, const char* const* labels, int count, int* s
 // left. limit <= 0: an empty track (no limit known).
 void Meter(const char* id, int value, int limit, const char* text, float width = 0.0f);
 // A level in dB (a loudness or peak reading), one item ControlH() high: `value_db` on [min_db, max_db] as a rounded
-// bar (kBg track, kStroke edge, kAccent fill), `hold_db` a tick at the highest reading kept (NaN = none). With a target:
-// a kOk band over [target - tolerance, target + tolerance] and a tick at the target. The reading compared to the
-// target is the hold when there is one, else the value: inside the band its tick and `text` are kOk, outside kWarn;
-// with no target kMuted. `text` sits at the right, in `text_w` (0 = its own width: stacked meters pass one width so
-// their bars line up). `width` 0 = the room left. A value or hold below min_db (-inf: silence) draws nothing.
+// bar (kBg track, kStroke edge, kAccent fill), `hold_db` a tick at the highest reading kept (NaN = none). A target
+// range has a low bound, a high bound or both: a kOk band from the low bound (else the scale's start) to the high
+// one (else the scale's end), a tick at each bound set. The reading compared to it is the hold when there is one,
+// else the value: inside the range its tick and `text` are kOk, outside kWarn; with no bound kMuted. `text` sits at
+// the right, in `text_w` (0 = its own width: stacked meters pass one width so their bars line up). `width` 0 = the
+// room left. A value or hold below min_db (-inf: silence) draws nothing.
 struct LevelMeterOpts {
     float min_db = -60.0f;
     float max_db = 0.0f;
     float hold_db = NAN;
-    bool  has_target = false;
-    float target_db = 0.0f;
-    float tolerance_db = 0.0f;
+    bool  has_low = false;   // the target range's low bound
+    float low_db = 0.0f;
+    bool  has_high = false;  // and its high bound
+    float high_db = 0.0f;
     float text_w = 0.0f;
     float width = 0.0f;
 };
